@@ -24,7 +24,7 @@
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
   </nav>
@@ -54,7 +54,7 @@
       <div class="about-text">
         <p class="section-label">Our Story</p>
         <h2>A Legacy of Flavour & Warmth</h2>
-        <p>Nestled in the heart of the city, Saffron Table was born from a passion to revive authentic regional recipes passed down through generations. Our chefs source local, seasonal produce to create dishes that are both rooted in tradition and alive with creativity.</p>
+        <p>Nestled in the heart of the city, Apna Cafe was born from a passion to revive authentic regional recipes passed down through generations. Our chefs source local, seasonal produce to create dishes that are both rooted in tradition and alive with creativity.</p>
         <p>Every plate is an invitation — to slow down, savour, and share.</p>
         <div class="about-stats">
           <div class="stat"><strong>50+</strong><span>Menu Items</span></div>
@@ -70,10 +70,10 @@
       <p class="section-label center">Our Menu</p>
       <h2 class="center">Crafted With Care</h2>
       <div class="filter-btns">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="veg">🌿 Veg</button>
-        <button class="filter-btn" data-filter="nonveg">🍗 Non-Veg</button>
-        <button class="filter-btn" data-filter="drinks">🥤 Drinks</button>
+        <button class="filter-btn active" aria-pressed="true" data-filter="all">All</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="veg">🌿 Veg</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="nonveg">🍗 Non-Veg</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="drinks">🥤 Drinks</button>
       </div>
       <div class="menu-grid" id="menuGrid">
 
@@ -227,24 +227,24 @@
         <form id="contactForm" novalidate>
           <div class="form-group">
             <label for="name">Your Name</label>
-            <input type="text" id="name" name="name" placeholder="Write your Name" />
+            <input type="text" id="name" name="name" required aria-describedby="nameErr" placeholder="Write your Name" />
             <span class="err" id="nameErr"></span>
           </div>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@email.com" />
+            <input type="email" id="email" name="email" required aria-describedby="emailErr" placeholder="you@email.com" />
             <span class="err" id="emailErr"></span>
           </div>
           <div class="form-group">
             <label for="message">Message</label>
-            <textarea id="message" name="message" rows="5" placeholder="I'd like to book a table for..."></textarea>
+            <textarea id="message" name="message" required aria-describedby="msgErr" rows="5" placeholder="I'd like to book a table for..."></textarea>
             <span class="err" id="msgErr"></span>
           </div>
           <button type="submit" class="btn btn-primary full-btn" id="submitBtn">
             <span id="btnText">Send Message</span>
             <i class="fa-solid fa-paper-plane" id="btnIcon"></i>
           </button>
-          <div id="formMsg" class="form-feedback"></div>
+          <div id="formMsg" class="form-feedback" role="status" aria-live="polite"></div>
         </form>
       </div>
     </div>
