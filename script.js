@@ -1,4 +1,4 @@
-emailjs.init("BivUoaD2ebVKctgTB");
+if (window.emailjs) window.emailjs.init("BivUoaD2ebVKctgTB");
 
 const EMAILJS_SERVICE_ID  = "service_oui3gpi";
 const EMAILJS_TEMPLATE_ID = "template_frq8ffp";
@@ -12,15 +12,24 @@ window.addEventListener("scroll", () => {
 const hamburger = document.getElementById("hamburger");
 const navLinks  = document.getElementById("navLinks");
 
+function setMenuOpen(open) {
+  hamburger.classList.toggle("open", open);
+  navLinks.classList.toggle("open", open);
+  hamburger.setAttribute("aria-expanded", String(open));
+}
 hamburger.addEventListener("click", () => {
-  hamburger.classList.toggle("open");
-  navLinks.classList.toggle("open");
+  setMenuOpen(!navLinks.classList.contains("open"));
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && navLinks.classList.contains("open")) {
+    setMenuOpen(false);
+    hamburger.focus();
+  }
 });
 
 navLinks.querySelectorAll("a").forEach(link => {
   link.addEventListener("click", () => {
-    hamburger.classList.remove("open");
-    navLinks.classList.remove("open");
+    setMenuOpen(false);
   });
 });
 
@@ -29,15 +38,17 @@ const menuCards  = document.querySelectorAll(".menu-card");
 
 filterBtns.forEach(btn => {
   btn.addEventListener("click", () => {
-    filterBtns.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    filterBtns.forEach(b => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
 
     const filter = btn.dataset.filter;
     menuCards.forEach(card => {
       const match = filter === "all" || card.dataset.category === filter;
       card.classList.toggle("hidden", !match);
       // small pop-in animation
-      if (match) {
+      if (match && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         card.style.animation = "none";
         card.offsetHeight; // reflow
         card.style.animation = "fadeUp 0.35s ease both";
@@ -48,12 +59,15 @@ filterBtns.forEach(btn => {
 
 document.querySelectorAll(".add-btn").forEach(btn => {
   btn.addEventListener("click", function () {
+    if (this.disabled) return;
     const original = this.textContent;
+    this.disabled = true;
     this.textContent = "✓ Added";
     this.style.background = "var(--gold)";
     this.style.color = "#fff";
     setTimeout(() => {
       this.textContent = original;
+      this.disabled = false;
       this.style.background = "";
       this.style.color = "";
     }, 1500);
@@ -77,33 +91,40 @@ function validate() {
   if (!nameInput.value.trim()) {
     nameErr.textContent = "Please enter your name.";
     nameInput.classList.add("invalid");
+    nameInput.setAttribute("aria-invalid", "true");
     valid = false;
   } else {
     nameErr.textContent = "";
     nameInput.classList.remove("invalid");
+    nameInput.removeAttribute("aria-invalid");
   }
 
   const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailInput.value.trim()) {
     emailErr.textContent = "Please enter your email.";
     emailInput.classList.add("invalid");
+    emailInput.setAttribute("aria-invalid", "true");
     valid = false;
   } else if (!emailReg.test(emailInput.value.trim())) {
     emailErr.textContent = "Please enter a valid email address.";
     emailInput.classList.add("invalid");
+    emailInput.setAttribute("aria-invalid", "true");
     valid = false;
   } else {
     emailErr.textContent = "";
     emailInput.classList.remove("invalid");
+    emailInput.removeAttribute("aria-invalid");
   }
 
   if (!msgInput.value.trim()) {
     msgErr.textContent = "Please write a message.";
     msgInput.classList.add("invalid");
+    msgInput.setAttribute("aria-invalid", "true");
     valid = false;
   } else {
     msgErr.textContent = "";
     msgInput.classList.remove("invalid");
+    msgInput.removeAttribute("aria-invalid");
   }
 
   return valid;
@@ -111,7 +132,11 @@ function validate() {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!validate()) return;
+  if (submitBtn.disabled || !validate()) return;
+  if (!window.emailjs || typeof window.emailjs.send !== "function") {
+    showFeedback("Message not sent: the contact service is unavailable. Try again later.", "error");
+    return;
+  }
 
   // Loading state
   submitBtn.disabled = true;
@@ -124,46 +149,50 @@ form.addEventListener("submit", async (e) => {
   };
 
   try {
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
     showFeedback("✓ Message sent! We'll get back to you soon.", "success");
     form.reset();
   } catch (err) {
-    console.error("EmailJS error:", err);
-
-    showFeedback("✓ Message received! (EmailJS not configured – check script.js to connect your account.)", "success");
-    form.reset();
+    showFeedback("Message not sent. Please try again; your message is still in the form.", "error");
   } finally {
     submitBtn.disabled = false;
     btnText.textContent = "Send Message";
   }
 });
 
+let feedbackTimer;
 function showFeedback(msg, type) {
+  clearTimeout(feedbackTimer);
   formMsg.textContent = msg;
   formMsg.className = "form-feedback " + type;
-  setTimeout(() => { formMsg.className = "form-feedback"; }, 5000);
+  if (type === "success") {
+    feedbackTimer = setTimeout(() => { formMsg.className = "form-feedback"; }, 5000);
+  }
 }
 
 const revealEls = document.querySelectorAll(
   ".menu-card, .service-card, .about-text, .about-img, .contact-info, .contact-form-wrap, .g-item"
 );
 
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = "1";
-      entry.target.style.transform = "translateY(0)";
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
+// Visible by default if the browser does not support reveal animations.
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = "1";
+        entry.target.style.transform = "translateY(0)";
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
 
-revealEls.forEach(el => {
-  el.style.opacity = "0";
-  el.style.transform = "translateY(24px)";
-  el.style.transition = "opacity 0.55s ease, transform 0.55s ease";
-  observer.observe(el);
-});
+  revealEls.forEach(el => {
+    el.style.opacity = "0";
+    el.style.transform = "translateY(24px)";
+    el.style.transition = "opacity 0.55s ease, transform 0.55s ease";
+    observer.observe(el);
+  });
+}
 
 const sections = document.querySelectorAll("section[id]");
 window.addEventListener("scroll", () => {
