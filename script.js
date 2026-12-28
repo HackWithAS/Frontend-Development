@@ -12,11 +12,21 @@ window.addEventListener("scroll", () => {
 const hamburger = document.getElementById("hamburger");
 const navLinks  = document.getElementById("navLinks");
 
+const mobileNav = window.matchMedia("(max-width: 700px)");
 function setMenuOpen(open) {
-  hamburger.classList.toggle("open", open);
-  navLinks.classList.toggle("open", open);
-  hamburger.setAttribute("aria-expanded", String(open));
+  const expanded = mobileNav.matches && open;
+  hamburger.classList.toggle("open", expanded);
+  navLinks.classList.toggle("open", expanded);
+  hamburger.setAttribute("aria-expanded", String(expanded));
+  // Off-screen links must not receive focus in the closed mobile menu.
+  navLinks.inert = mobileNav.matches && !expanded;
 }
+setMenuOpen(false);
+mobileNav.addEventListener("change", () => {
+  const focusInMenu = navLinks.contains(document.activeElement);
+  setMenuOpen(false);
+  if (mobileNav.matches && focusInMenu) hamburger.focus();
+});
 hamburger.addEventListener("click", () => {
   setMenuOpen(!navLinks.classList.contains("open"));
 });
@@ -29,7 +39,16 @@ document.addEventListener("keydown", event => {
 
 navLinks.querySelectorAll("a").forEach(link => {
   link.addEventListener("click", () => {
+    const wasOpen = navLinks.classList.contains("open");
     setMenuOpen(false);
+    if (wasOpen) {
+      // Do not leave focus in an inert menu as the browser follows the anchor.
+      const destination = document.getElementById(link.hash.slice(1));
+      if (destination) {
+        destination.setAttribute("tabindex", "-1");
+        destination.focus({ preventScroll: true });
+      }
+    }
   });
 });
 
