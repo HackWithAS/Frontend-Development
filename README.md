@@ -22,7 +22,17 @@ Install Python Playwright and a Chromium browser. Run:
 
 ```sh
 CHROME=/path/to/chromium python tests/browser_smoke.py
+CHROME=/path/to/chromium python tests/navigation_smoke.py
 ```
 
 The test blocks all external HTTP requests and mocks EmailJS success/failure;
 it never sends a real message.
+
+The responsive navigation browser test covers Tab/Escape focus, mobile and
+desktop breakpoint changes, short landscape scrolling, the fixed-header anchor
+offset and close-button contrast. The optional Node.js logic test uses a
+synthetic DOM to check state and focus-handler behavior without Chromium:
+
+```sh
+node tests/navigation_logic.cjs
+```
