@@ -16,7 +16,7 @@
   --transition: 0.3s ease;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 
 body {
   font-family: 'DM Sans', sans-serif;
@@ -550,18 +550,25 @@ section { padding: 90px 0; }
     top: 0; right: -100%;
     width: 70%;
     height: 100vh;
+    height: 100dvh;
+    padding: 4.5rem 1rem 1.5rem;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    gap: 2.5rem;
+    gap: clamp(1rem, 7vh, 2.5rem);
+    overflow-y: auto;
+    visibility: hidden;
     background: var(--dark);
-    transition: right 0.4s ease;
+    transition: right 0.4s ease, visibility 0s linear 0.4s;
     z-index: 999;
   }
-  .nav-links.open { right: 0; }
+  .nav-links.open { right: 0; visibility: visible; transition-delay: 0s; }
+  .nav-links li:first-child { margin-top: auto; }
+  .nav-links li:last-child { margin-bottom: auto; }
   .nav-links a { color: rgba(255,255,255,0.85); font-size: 1.1rem; }
   .navbar.scrolled .nav-links a { color: rgba(255,255,255,0.85); }
-  .hamburger { display: flex; z-index: 1001; }
+  .hamburger { display: flex; min-width: 44px; min-height: 44px; justify-content: center; align-items: center; z-index: 1001; }
+  .navbar.scrolled .hamburger.open span { background: var(--white); }
 
   section { padding: 60px 0; }
 
