@@ -194,22 +194,38 @@ const revealEls = document.querySelectorAll(
 );
 
 // Visible by default if the browser does not support reveal animations.
-if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+if ("IntersectionObserver" in window && !motionPreference.matches) {
+  const pendingReveal = new Set(revealEls);
+  const reveal = (el, immediate = false) => {
+    const wasPending = pendingReveal.delete(el);
+    if (!wasPending && !immediate) return;
+    if (immediate) el.style.transition = "none";
+    el.style.opacity = "1";
+    el.style.transform = "translateY(0)";
+    if (wasPending) observer.unobserve(el);
+  };
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = "1";
-        entry.target.style.transform = "translateY(0)";
-        observer.unobserve(entry.target);
-      }
+      if (entry.isIntersecting) reveal(entry.target);
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.01 });
 
   revealEls.forEach(el => {
     el.style.opacity = "0";
     el.style.transform = "translateY(24px)";
     el.style.transition = "opacity 0.55s ease, transform 0.55s ease";
+    // A keyboard user may focus a control before the observer delivers
+    // its first intersection. Do not leave the focused content invisible.
+    el.addEventListener("focusin", () => reveal(el, true));
     observer.observe(el);
+  });
+  motionPreference.addEventListener("change", event => {
+    if (!event.matches) return;
+    // Never leave off-screen content hidden if reduced motion is enabled
+    // mid-session. Already revealed items keep their current visible state.
+    for (const el of pendingReveal) reveal(el, true);
+    observer.disconnect();
   });
 }
 
