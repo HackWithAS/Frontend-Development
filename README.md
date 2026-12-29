@@ -3,7 +3,20 @@
 A small frontend learning project demonstrating a restaurant menu, gallery,
 responsive navigation, category filters and email enquiry form.
 
-Open `index.html` in a browser. The contact form uses the configured public
+## Preview safely
+
+Open [index.html](index.html) in a browser, or serve the repository folder
+on loopback with Python and navigate to `http://127.0.0.1:8000`:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+The interface is in [index.html](index.html), [style.css](style.css), and
+[script.js](script.js); no frontend build or npm install is required.
+The ordinary preview can contact third-party asset and EmailJS endpoints.
+Do not submit actual personal details or test messages through the configured
+service; use the mocked tests below for contact-form checks. The contact form uses the configured public
 EmailJS client identifiers; these are not private account passwords. If the SDK
 or service is unavailable, the page still works and reports that the enquiry
 was not sent, leaving the entered text intact. Do not assume a submitted enquiry
@@ -18,15 +31,23 @@ fonts and remains functional without the email SDK.
 
 ## Offline smoke test
 
-Install Python Playwright and a Chromium browser. Run:
+In an isolated Python environment, install Playwright and its Chromium browser:
 
 ```sh
-CHROME=/path/to/chromium python tests/browser_smoke.py
-CHROME=/path/to/chromium python tests/navigation_smoke.py
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py
+python tests/navigation_smoke.py
 ```
 
-The test blocks all external HTTP requests and mocks EmailJS success/failure;
-it never sends a real message.
+The scripts also accept `CHROME` as an optional executable override (e.g.
+`CHROME=/path/to/chromium python tests/browser_smoke.py` in a POSIX shell).
+Dependency/browser installation may need internet access; the tests themselves
+block external HTTP requests.
+
+The contact smoke test mocks EmailJS success/failure; it never sends a real
+message. The results establish local UI behavior, not real delivery or the
+availability of CDN resources.
 
 The responsive navigation browser test covers Tab/Escape focus, mobile and
 desktop breakpoint changes, short landscape scrolling, the fixed-header anchor
