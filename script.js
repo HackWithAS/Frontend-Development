@@ -76,19 +76,23 @@ filterBtns.forEach(btn => {
   });
 });
 
+const menuStatus = document.getElementById("menuStatus");
 document.querySelectorAll(".add-btn").forEach(btn => {
+  const dish = btn.closest(".menu-card").querySelector("h3").textContent.trim();
+  const original = btn.textContent;
+  btn.setAttribute("aria-label", "Demo add " + dish);
   btn.addEventListener("click", function () {
-    if (this.disabled) return;
-    const original = this.textContent;
-    this.disabled = true;
-    this.textContent = "✓ Added";
-    this.style.background = "var(--gold)";
-    this.style.color = "#fff";
+    // Keep focus on the same button while suppressing repeat activations.
+    // A disabled native button would drop keyboard focus.
+    if (this.getAttribute("aria-disabled") === "true") return;
+    this.setAttribute("aria-disabled", "true");
+    this.textContent = "✓ Demo added";
+    this.setAttribute("aria-label", "Demo added " + dish);
+    menuStatus.textContent = dish + " selected in the demo. No order was placed.";
     setTimeout(() => {
       this.textContent = original;
-      this.disabled = false;
-      this.style.background = "";
-      this.style.color = "";
+      this.removeAttribute("aria-disabled");
+      this.setAttribute("aria-label", "Demo add " + dish);
     }, 1500);
   });
 });

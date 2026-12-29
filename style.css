@@ -346,7 +346,7 @@ section { padding: 90px 0; }
 .add-btn {
   background: var(--cream);
   border: 1.5px solid var(--gold);
-  color: var(--gold);
+  color: #805302;
   padding: 0.35rem 0.9rem;
   border-radius: 20px;
   font-size: 0.82rem;
@@ -354,7 +354,10 @@ section { padding: 90px 0; }
   cursor: pointer;
   transition: var(--transition);
 }
-.add-btn:hover { background: var(--gold); color: var(--white); }
+.add-btn:hover, .add-btn[aria-disabled="true"] { background: var(--gold); color: var(--dark); }
+.add-btn[aria-disabled="true"] { cursor: default; }
+.menu-note, .menu-status { color: #805302; font-size: 0.9rem; margin: 0.5rem 0; }
+.menu-status { min-height: 1.5em; }
 
 /* ===== GALLERY ===== */
 .gallery { background: var(--dark); }

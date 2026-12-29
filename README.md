@@ -22,8 +22,9 @@ or service is unavailable, the page still works and reports that the enquiry
 was not sent, leaving the entered text intact. Do not assume a submitted enquiry
 was delivered until the success message appears.
 
-The existing quick Add interaction is visual feedback only, not a food order or
-checkout. Menu and restaurant details are illustrative; do not use them as a
+The quick Demo add interaction announces its illustrative selection without
+creating a food order or checkout. It keeps focus on the same button during
+its short feedback state. Menu and restaurant details are illustrative; do not use them as a
 real booking service.
 
 The page references CDN fonts, icons and photographs. The layout uses fallback
@@ -58,5 +59,5 @@ reduced-motion preference:
 
 ```sh
 node tests/navigation_logic.cjs
-node --test tests/reveal_logic.cjs
+node --test tests/reveal_logic.cjs tests/demo_add_logic.cjs
 ```
