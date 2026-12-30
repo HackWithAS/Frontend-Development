@@ -39,6 +39,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/browser_smoke.py
 python tests/navigation_smoke.py
+python tests/contact_lifecycle_smoke.py
 ```
 
 The scripts also accept `CHROME` as an optional executable override (e.g.
@@ -48,7 +49,10 @@ block external HTTP requests.
 
 The contact smoke test mocks EmailJS success/failure; it never sends a real
 message. The results establish local UI behavior, not real delivery or the
-availability of CDN resources.
+availability of CDN resources. The lifecycle test additionally checks that a slow
+response preserves newer edits, the first invalid field receives focus, previous
+success feedback does not persist into a new invalid submission, and a failing
+SDK initialization does not break navigation.
 
 The responsive navigation browser test covers Tab/Escape focus, mobile and
 desktop breakpoint changes, short landscape scrolling, the fixed-header anchor

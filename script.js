@@ -1,4 +1,13 @@
-if (window.emailjs) window.emailjs.init("BivUoaD2ebVKctgTB");
+// A broken optional mail SDK must not prevent the rest of the page loading.
+let contactServiceReady = false;
+try {
+  if (window.emailjs && typeof window.emailjs.init === "function") {
+    window.emailjs.init("BivUoaD2ebVKctgTB");
+    contactServiceReady = true;
+  }
+} catch {
+  // The submit handler will show an unavailable-service message.
+}
 
 const EMAILJS_SERVICE_ID  = "service_oui3gpi";
 const EMAILJS_TEMPLATE_ID = "template_frq8ffp";
@@ -155,8 +164,15 @@ function validate() {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (submitBtn.disabled || !validate()) return;
-  if (!window.emailjs || typeof window.emailjs.send !== "function") {
+  if (submitBtn.disabled) return;
+  clearFeedback();
+  if (!validate()) {
+    [nameInput, emailInput, msgInput]
+      .find(input => input.getAttribute("aria-invalid") === "true")
+      ?.focus();
+    return;
+  }
+  if (!contactServiceReady || !window.emailjs || typeof window.emailjs.send !== "function") {
     showFeedback("Message not sent: the contact service is unavailable. Try again later.", "error");
     return;
   }
@@ -165,16 +181,25 @@ form.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   btnText.textContent = "Sending…";
 
+  // Capture precisely what was submitted. A slow response must not erase
+  // changes made to the form while the request is in progress.
+  const submittedDraft = [nameInput.value, emailInput.value, msgInput.value];
   const templateParams = {
-    from_name:    nameInput.value.trim(),
-    from_email:   emailInput.value.trim(),
-    message:      msgInput.value.trim(),
+    from_name:    submittedDraft[0].trim(),
+    from_email:   submittedDraft[1].trim(),
+    message:      submittedDraft[2].trim(),
   };
 
   try {
     await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-    showFeedback("✓ Message sent! We'll get back to you soon.", "success");
-    form.reset();
+    const draftChanged = [nameInput, emailInput, msgInput]
+      .some((input, index) => input.value !== submittedDraft[index]);
+    if (draftChanged) {
+      showFeedback("✓ Message sent! Your newer draft is still in the form.", "success");
+    } else {
+      form.reset();
+      showFeedback("✓ Message sent! We'll get back to you soon.", "success");
+    }
   } catch (err) {
     showFeedback("Message not sent. Please try again; your message is still in the form.", "error");
   } finally {
@@ -184,12 +209,17 @@ form.addEventListener("submit", async (e) => {
 });
 
 let feedbackTimer;
+function clearFeedback() {
+  clearTimeout(feedbackTimer);
+  formMsg.textContent = "";
+  formMsg.className = "form-feedback";
+}
 function showFeedback(msg, type) {
   clearTimeout(feedbackTimer);
   formMsg.textContent = msg;
   formMsg.className = "form-feedback " + type;
   if (type === "success") {
-    feedbackTimer = setTimeout(() => { formMsg.className = "form-feedback"; }, 5000);
+    feedbackTimer = setTimeout(clearFeedback, 5000);
   }
 }
 
