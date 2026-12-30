@@ -28,8 +28,10 @@ def closed_mobile_tab_order(browser):
 def mobile_open_tab_and_escape(browser):
     page=new_page(browser,{"width":390,"height":844})
     try:
-        page.locator("#hamburger").click()
+        page.locator("#hamburger").focus()
+        page.keyboard.press("Enter")
         assert page.locator("#hamburger").get_attribute("aria-expanded")=="true"
+        page.locator("#navLinks a").first.wait_for(state="visible")
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.hash")== "#home","Tab skipped open navigation"
         page.keyboard.press("Shift+Tab")
@@ -64,9 +66,10 @@ def scrolled_close_control_contrast(browser):
         page.evaluate("window.scrollTo(0,600)")
         page.locator("#navbar.scrolled").wait_for()
         page.locator("#hamburger").click()
-        assert page.locator("#hamburger span").first.evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(255, 255, 255)","Close icon disappears against dark drawer"
+        # Style transitions finish on a browser frame, even with reduced motion.
+        page.wait_for_function("getComputedStyle(document.querySelector('#hamburger span')).backgroundColor === 'rgb(255, 255, 255)'", timeout=2000)
         page.keyboard.press("Escape")
-        assert page.locator("#hamburger span").first.evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(26, 16, 8)"
+        page.wait_for_function("getComputedStyle(document.querySelector('#hamburger span')).backgroundColor === 'rgb(26, 16, 8)'", timeout=2000)
     finally: page.close()
 
 
@@ -79,7 +82,7 @@ def short_landscape_keyboard_scroll(browser):
         for _ in range(5): page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.hash")=="#contact"
         rect=page.evaluate("document.activeElement.getBoundingClientRect().toJSON()")
-        assert 0<=rect["top"] and rect["bottom"]<=240
+        assert 6<=rect["top"] and rect["bottom"]<=234, "Keyboard focus outline was clipped"
     finally: page.close()
 
 

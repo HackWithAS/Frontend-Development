@@ -560,6 +560,8 @@ section { padding: 90px 0; }
     align-items: center;
     gap: clamp(1rem, 7vh, 2.5rem);
     overflow-y: auto;
+    /* Keep the full keyboard focus outline inside the scrolling drawer. */
+    scroll-padding-block: 8px;
     visibility: hidden;
     background: var(--dark);
     transition: right 0.4s ease, visibility 0s linear 0.4s;
