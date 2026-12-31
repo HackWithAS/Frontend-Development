@@ -20,7 +20,11 @@ service; use the mocked tests below for contact-form checks. The contact form us
 EmailJS client identifiers; these are not private account passwords. If the SDK
 or service is unavailable, the page still works and reports that the enquiry
 was not sent, leaving the entered text intact. Do not assume a submitted enquiry
-was delivered until the success message appears.
+was delivered until the success message appears. If a request fails after it
+starts, delivery is unconfirmed rather than definitively not sent. The form
+keeps the draft and warns about duplicate retries. Name, email and text have
+client-side limits of 100, 254 and 2000 characters; these are UX safeguards,
+not backend abuse protection.
 
 The quick Demo add interaction announces its illustrative selection without
 creating a food order or checkout. It keeps focus on the same button during

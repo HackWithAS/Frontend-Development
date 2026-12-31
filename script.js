@@ -117,50 +117,45 @@ const formMsg   = document.getElementById("formMsg");
 const submitBtn = document.getElementById("submitBtn");
 const btnText   = document.getElementById("btnText");
 
-function validate() {
-  let valid = true;
+const contactFields = [
+  { input: nameInput, error: nameErr, limit: 100, label: "name",
+    missing: "Please enter your name." },
+  { input: emailInput, error: emailErr, limit: 254, label: "email",
+    missing: "Please enter your email.", pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
+  { input: msgInput, error: msgErr, limit: 2000, label: "message",
+    missing: "Please write a message." },
+];
 
-  if (!nameInput.value.trim()) {
-    nameErr.textContent = "Please enter your name.";
-    nameInput.classList.add("invalid");
-    nameInput.setAttribute("aria-invalid", "true");
-    valid = false;
-  } else {
-    nameErr.textContent = "";
-    nameInput.classList.remove("invalid");
-    nameInput.removeAttribute("aria-invalid");
-  }
-
-  const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput.value.trim()) {
-    emailErr.textContent = "Please enter your email.";
-    emailInput.classList.add("invalid");
-    emailInput.setAttribute("aria-invalid", "true");
-    valid = false;
-  } else if (!emailReg.test(emailInput.value.trim())) {
-    emailErr.textContent = "Please enter a valid email address.";
-    emailInput.classList.add("invalid");
-    emailInput.setAttribute("aria-invalid", "true");
-    valid = false;
-  } else {
-    emailErr.textContent = "";
-    emailInput.classList.remove("invalid");
-    emailInput.removeAttribute("aria-invalid");
-  }
-
-  if (!msgInput.value.trim()) {
-    msgErr.textContent = "Please write a message.";
-    msgInput.classList.add("invalid");
-    msgInput.setAttribute("aria-invalid", "true");
-    valid = false;
-  } else {
-    msgErr.textContent = "";
-    msgInput.classList.remove("invalid");
-    msgInput.removeAttribute("aria-invalid");
-  }
-
-  return valid;
+function showFieldError(field, message) {
+  field.error.textContent = message;
+  field.input.classList.toggle("invalid", Boolean(message));
+  if (message) field.input.setAttribute("aria-invalid", "true");
+  else field.input.removeAttribute("aria-invalid");
 }
+
+function validateField(field) {
+  const value = field.input.value.trim();
+  let message = "";
+  if (!value) message = field.missing;
+  else if (value.length > field.limit) message = "Please keep your " + field.label + " within " + field.limit + " characters.";
+  else if (field.pattern && !field.pattern.test(value)) message = "Please enter a valid email address.";
+  showFieldError(field, message);
+  return !message;
+}
+
+function validate() {
+  // Validate every field, including the ones after the first invalid input.
+  return contactFields.map(validateField).every(Boolean);
+}
+
+for (const field of contactFields) {
+  field.input.addEventListener("input", () => {
+    if (field.input.getAttribute("aria-invalid") === "true") validateField(field);
+  });
+}
+form.addEventListener("reset", () => {
+  for (const field of contactFields) showFieldError(field, "");
+});
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -201,7 +196,7 @@ form.addEventListener("submit", async (e) => {
       showFeedback("✓ Message sent! We'll get back to you soon.", "success");
     }
   } catch (err) {
-    showFeedback("Message not sent. Please try again; your message is still in the form.", "error");
+    showFeedback("Could not confirm delivery. Your message is still in the form; check before retrying to avoid duplicates.", "error");
   } finally {
     submitBtn.disabled = false;
     btnText.textContent = "Send Message";
