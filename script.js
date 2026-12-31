@@ -185,19 +185,48 @@ form.addEventListener("submit", async (e) => {
     message:      submittedDraft[2].trim(),
   };
 
+  // The mail provider may never settle. A UI deadline is not a cancellation
+  // or a delivery failure: do not retry automatically or let a late
+  // completion overwrite feedback/drafts belonging to later submissions.
+  let deadline;
+  const timedOut = Symbol("contact-deadline");
+  function currentDraftState() {
+    const values = [nameInput.value, emailInput.value, msgInput.value];
+    if (values.every((value, index) => value === submittedDraft[index])) return "same";
+    if (values.every(value => !value.trim())) return "cleared";
+    return "changed";
+  }
+  function uncertainFeedback() {
+    const state = currentDraftState();
+    const detail = state === "same" ? "Your submitted text is still in the form."
+      : state === "cleared" ? "The form has been cleared."
+      : "Your newer draft is still in the form.";
+    showFeedback("Could not confirm delivery; the submitted message may still be delivered. "
+      + detail + " Check before retrying to avoid duplicates.", "error");
+  }
   try {
-    await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-    const draftChanged = [nameInput, emailInput, msgInput]
-      .some((input, index) => input.value !== submittedDraft[index]);
-    if (draftChanged) {
-      showFeedback("✓ Message sent! Your newer draft is still in the form.", "success");
+    const response = window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+    const result = await Promise.race([
+      response,
+      new Promise(resolve => { deadline = setTimeout(() => resolve(timedOut), 30000); }),
+    ]);
+    if (result === timedOut) {
+      uncertainFeedback();
     } else {
-      form.reset();
-      showFeedback("✓ Message sent! We'll get back to you soon.", "success");
+      const state = currentDraftState();
+      if (state === "changed") {
+        showFeedback("✓ Message sent! Your newer draft is still in the form.", "success");
+      } else if (state === "cleared") {
+        showFeedback("✓ Message sent! The form has already been cleared.", "success");
+      } else {
+        form.reset();
+        showFeedback("✓ Message sent! We'll get back to you soon.", "success");
+      }
     }
-  } catch (err) {
-    showFeedback("Could not confirm delivery. Your message is still in the form; check before retrying to avoid duplicates.", "error");
+  } catch {
+    uncertainFeedback();
   } finally {
+    clearTimeout(deadline);
     submitBtn.disabled = false;
     btnText.textContent = "Send Message";
   }

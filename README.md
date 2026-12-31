@@ -21,8 +21,11 @@ EmailJS client identifiers; these are not private account passwords. If the SDK
 or service is unavailable, the page still works and reports that the enquiry
 was not sent, leaving the entered text intact. Do not assume a submitted enquiry
 was delivered until the success message appears. If a request fails after it
-starts, delivery is unconfirmed rather than definitively not sent. The form
-keeps the draft and warns about duplicate retries. Name, email and text have
+starts, delivery is unconfirmed rather than definitively not sent. The form keeps the current draft, accurately distinguishes changed or cleared
+fields, and warns about duplicate retries. After 30 seconds without a provider
+response, the form becomes usable again and delivery remains unconfirmed. The
+deadline does not cancel the provider request; it may still arrive later. No
+automatic retry occurs, and late responses no longer alter newer form state. Name, email and text have
 client-side limits of 100, 254 and 2000 characters; these are UX safeguards,
 not backend abuse protection.
 
@@ -67,5 +70,5 @@ reduced-motion preference:
 
 ```sh
 node tests/navigation_logic.cjs
-node --test tests/reveal_logic.cjs tests/demo_add_logic.cjs
+node --test tests/reveal_logic.cjs tests/demo_add_logic.cjs tests/contact_validation.cjs
 ```
