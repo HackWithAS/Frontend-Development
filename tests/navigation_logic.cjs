@@ -38,3 +38,28 @@ let n=0;
 for(const [name,f] of tests){try{f(source);n++;console.log('PASS',name)}catch(e){console.log('FAIL',name,e.message)}}
 console.log(n+'/'+tests.length+' synthetic navigation logic cases passed');
 assert.equal(n,tests.length);
+
+// Scroll-location highlighting follows the real section order, including
+// the unlinked services section, and exposes the current location to AT.
+function sectionFixture(initial=0){
+ const sections=[['home',0,700],['about',700,500],['menu',1200,900],['gallery',2100,500],['contact',3100,400]];
+ const events={},window={scrollY:initial,innerHeight:500,addEventListener:(kind,fn)=>{events[kind]=fn}};
+ const links=sections.map(([id])=>({hash:'#'+id,attrs:{},style:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}}));
+ const navLinks={querySelectorAll:()=>links};
+ const navbar={getBoundingClientRect:()=>({height:80,bottom:80})};
+ const document={documentElement:{scrollHeight:3650},querySelectorAll:()=>sections.map(([id,offsetTop,offsetHeight])=>({id,offsetTop,offsetHeight,getAttribute:()=>id,getBoundingClientRect:()=>({top:offsetTop-window.scrollY})})),querySelector:selector=>links.find(l=>selector.includes(l.hash+'"'))};
+ vm.runInNewContext(source.slice(source.indexOf('const sections =')), {window,document,navbar,navLinks});
+ const current=()=>links.filter(l=>l.attrs['aria-current']==='location').map(l=>l.hash);
+ return {current,links,move(y,event='scroll'){window.scrollY=y;events[event]?.()},resize(h,y){window.innerHeight=h;window.scrollY=y;events.resize?.()}};
+}
+const currentCases=[
+ ['initial home is announced',()=>assert.deepEqual(sectionFixture().current(),['#home'])],
+ ['initial restored position is recognized',()=>assert.deepEqual(sectionFixture(1410).current(),['#menu'])],
+ ['unlinked services gap preserves most recent nav location',()=>{const f=sectionFixture();f.move(2750);assert.deepEqual(f.current(),['#gallery']);f.move(3060);assert.deepEqual(f.current(),['#contact'])}],
+ ['bottom selects contact even when it cannot reach the sticky header',()=>{const f=sectionFixture();f.resize(900,2750);assert.deepEqual(f.current(),['#contact'])}],
+ ['back/forward restoration and hash updates clear old indicators',()=>{const f=sectionFixture();f.move(1300,'pageshow');assert.deepEqual(f.current(),['#menu']);f.move(700,'hashchange');assert.deepEqual(f.current(),['#about']);f.move(0);assert.deepEqual(f.current(),['#home']);assert.equal(f.links.filter(l=>l.attrs['aria-current']).length,1)}],
+];
+let passed=0;
+for(const [name,fn] of currentCases){try{fn();passed++;console.log('PASS',name)}catch(e){console.log('FAIL',name,e.message)}}
+console.log(passed+'/'+currentCases.length+' current-section cases passed');
+assert.equal(passed,currentCases.length);

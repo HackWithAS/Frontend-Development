@@ -298,14 +298,31 @@ if ("IntersectionObserver" in window && !motionPreference.matches) {
   });
 }
 
-const sections = document.querySelectorAll("section[id]");
-window.addEventListener("scroll", () => {
-  const scrollY = window.scrollY + 100;
-  sections.forEach(sec => {
-    const top    = sec.offsetTop;
-    const height = sec.offsetHeight;
-    const id     = sec.getAttribute("id");
-    const link   = document.querySelector(`.nav-links a[href="#${id}"]`);
-    if (link) link.style.color = scrollY >= top && scrollY < top + height ? "var(--gold)" : "";
-  });
-});
+const sections = [...document.querySelectorAll("section[id]")];
+const locationLinks = [...navLinks.querySelectorAll("a")];
+const linkedSections = sections.filter(section => locationLinks.some(link => link.hash === "#" + section.id));
+let previousLocation;
+function updateCurrentLocation() {
+  if (!linkedSections.length) return;
+  // Use the actual fixed-header boundary, not a hard-coded page offset.
+  // Unlinked sections/gaps retain the last preceding linked section.
+  const boundary = Math.max(0, navbar.getBoundingClientRect().bottom) + 1;
+  let current = linkedSections[0];
+  for (const section of linkedSections) {
+    if (section.getBoundingClientRect().top <= boundary) current = section;
+  }
+  // A short final section may never be able to scroll to the header.
+  if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    current = linkedSections[linkedSections.length - 1];
+  }
+  if (previousLocation === current) return;
+  previousLocation = current;
+  for (const link of locationLinks) {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+for (const event of ["scroll", "resize", "pageshow", "hashchange", "load"]) {
+  window.addEventListener(event, updateCurrentLocation);
+}
+updateCurrentLocation();

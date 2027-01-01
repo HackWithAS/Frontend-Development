@@ -64,7 +64,7 @@ SDK initialization does not break navigation.
 The responsive navigation browser test covers Tab/Escape focus, mobile and
 desktop breakpoint changes, short landscape scrolling, the fixed-header anchor
 offset and close-button contrast. The optional Node.js logic test uses a
-synthetic DOM to check state and focus-handler behavior without Chromium. The
+synthetic DOM to check state and focus-handler behavior without Chromium. Current-section navigation sets aria-current="location", keeps a visible underline, retains the preceding link through unlinked sections, and refreshes on page restoration and viewport changes. The
 reveal test also simulates observer callbacks, keyboard focus and a changed
 reduced-motion preference:
 
