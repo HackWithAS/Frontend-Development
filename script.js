@@ -154,12 +154,15 @@ function validate() {
   return contactFields.map(validateField).every(Boolean);
 }
 
+let contactDraftRevision = 0;
 for (const field of contactFields) {
   field.input.addEventListener("input", () => {
+    contactDraftRevision++;
     if (field.input.getAttribute("aria-invalid") === "true") validateField(field);
   });
 }
 form.addEventListener("reset", () => {
+  contactDraftRevision++;
   for (const field of contactFields) showFieldError(field, "");
 });
 
@@ -185,6 +188,7 @@ form.addEventListener("submit", async (e) => {
   // Capture precisely what was submitted. A slow response must not erase
   // changes made to the form while the request is in progress.
   const submittedDraft = [nameInput.value, emailInput.value, msgInput.value];
+  const submittedRevision = contactDraftRevision;
   const templateParams = {
     from_name:    submittedDraft[0].trim(),
     from_email:   submittedDraft[1].trim(),
@@ -198,7 +202,8 @@ form.addEventListener("submit", async (e) => {
   const timedOut = Symbol("contact-deadline");
   function currentDraftState() {
     const values = [nameInput.value, emailInput.value, msgInput.value];
-    if (values.every((value, index) => value === submittedDraft[index])) return "same";
+    // Reset/retype or edit/undo can produce the same text in a newer draft.
+    if (contactDraftRevision === submittedRevision && values.every((value, index) => value === submittedDraft[index])) return "same";
     if (values.every(value => !value.trim())) return "cleared";
     return "changed";
   }

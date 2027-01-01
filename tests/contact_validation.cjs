@@ -144,3 +144,26 @@ test('late rejection from expired attempt cannot alter a later successful submis
   assert.equal(m.node('message').value,'');
   assert.equal(count,2);
 });
+
+test('a recreated identical draft belongs to the newer editor revision', async()=>{
+  const m=mount();fill(m);
+  let resolve;
+  m.context.window.emailjs.send=()=>new Promise(r=>{resolve=r;});
+  const pending=m.submit();
+  m.reset();fill(m);
+  for(const id of ['name','email','message'])m.node(id).fire('input');
+  resolve();await pending;
+  assert.equal(m.node('message').value,'Synthetic enquiry','older receipt must not clear recreated draft');
+  assert.match(m.node('formMsg').textContent,/newer draft/i);
+});
+test('edit then undo during a pending attempt does not claim ownership of the new draft', async()=>{
+  const m=mount();fill(m);
+  m.context.window.emailjs.send=()=>new Promise(()=>{});
+  const pending=m.submit();
+  m.node('message').value='Changed';m.node('message').fire('input');
+  m.node('message').value='Synthetic enquiry';m.node('message').fire('input');
+  m.fireTimer(30000);await pending;
+  assert.equal(m.node('message').value,'Synthetic enquiry');
+  assert.match(m.node('formMsg').textContent,/may still be delivered/i);
+  assert.match(m.node('formMsg').textContent,/newer draft/i);
+});
