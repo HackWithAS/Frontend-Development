@@ -28,6 +28,9 @@ const tests=[
  ['open mobile interactive',s=>{let f=fixture(s);f.button.dispatch('click');assert.equal(f.nav.inert,false);assert.equal(f.button.attrs['aria-expanded'],'true')}],
  ['escape closes and returns focus',s=>{let f=fixture(s);f.button.dispatch('click');f.link.focus();f.document.listeners.keydown({key:'Escape'});assert.equal(f.nav.inert,true);assert.equal(f.document.activeElement,f.button)}],
  ['wide resize resets stale expansion',s=>{let f=fixture(s);f.button.dispatch('click');f.resize(false);assert.equal(f.button.attrs['aria-expanded'],'false');assert.equal(f.nav.inert,false)}],
+ ['wide resize transfers focused hidden toggle to a visible nav link',s=>{let f=fixture(s);f.button.focus();f.resize(false);assert.equal(f.document.activeElement,f.link);assert.equal(f.nav.inert,false)}],
+ ['wide resize keeps an already focused nav link',s=>{let f=fixture(s);f.button.dispatch('click');f.link.focus();f.resize(false);assert.equal(f.document.activeElement,f.link)}],
+ ['wide resize does not take focus from a different control',s=>{let f=fixture(s);f.section.focus();f.resize(false);assert.equal(f.document.activeElement,f.section)}],
  ['narrow resize returns focus to toggle',s=>{let f=fixture(s);f.resize(false);f.link.focus();f.resize(true);assert.equal(f.document.activeElement,f.button);assert.equal(f.nav.inert,true)}],
  ['link activation moves focus to target',s=>{let f=fixture(s);f.button.dispatch('click');f.link.focus();f.link.dispatch('click');assert.equal(f.document.activeElement,f.section);assert.equal(f.nav.inert,true)}]
 ];

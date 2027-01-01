@@ -33,8 +33,14 @@ function setMenuOpen(open) {
 setMenuOpen(false);
 mobileNav.addEventListener("change", () => {
   const focusInMenu = navLinks.contains(document.activeElement);
+  const focusOnToggle = document.activeElement === hamburger;
   setMenuOpen(false);
   if (mobileNav.matches && focusInMenu) hamburger.focus();
+  else if (!mobileNav.matches && focusOnToggle) {
+    // The desktop breakpoint hides the hamburger. Keep keyboard focus
+    // on a visible navigation control, rather than on the hidden toggle.
+    navLinks.querySelectorAll("a")[0]?.focus();
+  }
 });
 hamburger.addEventListener("click", () => {
   setMenuOpen(!navLinks.classList.contains("open"));
