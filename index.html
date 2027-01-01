@@ -17,6 +17,9 @@
       <span class="logo-icon"><i class="fa-solid fa-utensils"></i></span>
       <span class="logo-text">Apna<em>Cafe</em></span>
     </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
     <ul class="nav-links" id="navLinks">
       <li><a href="#home">Home</a></li>
       <li><a href="#about">About</a></li>
@@ -24,9 +27,6 @@
       <li><a href="#gallery">Gallery</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
-      <span></span><span></span><span></span>
-    </button>
   </nav>
 
   <section class="hero" id="home">
@@ -54,7 +54,7 @@
       <div class="about-text">
         <p class="section-label">Our Story</p>
         <h2>A Legacy of Flavour & Warmth</h2>
-        <p>Nestled in the heart of the city, Saffron Table was born from a passion to revive authentic regional recipes passed down through generations. Our chefs source local, seasonal produce to create dishes that are both rooted in tradition and alive with creativity.</p>
+        <p>Nestled in the heart of the city, Apna Cafe was born from a passion to revive authentic regional recipes passed down through generations. Our chefs source local, seasonal produce to create dishes that are both rooted in tradition and alive with creativity.</p>
         <p>Every plate is an invitation — to slow down, savour, and share.</p>
         <div class="about-stats">
           <div class="stat"><strong>50+</strong><span>Menu Items</span></div>
@@ -69,12 +69,14 @@
     <div class="container">
       <p class="section-label center">Our Menu</p>
       <h2 class="center">Crafted With Care</h2>
+      <p class="menu-note center">Demo menu only. These buttons do not place an order.</p>
       <div class="filter-btns">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="veg">🌿 Veg</button>
-        <button class="filter-btn" data-filter="nonveg">🍗 Non-Veg</button>
-        <button class="filter-btn" data-filter="drinks">🥤 Drinks</button>
+        <button class="filter-btn active" aria-pressed="true" data-filter="all">All</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="veg">🌿 Veg</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="nonveg">🍗 Non-Veg</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="drinks">🥤 Drinks</button>
       </div>
+      <p class="menu-status center" id="menuStatus" role="status" aria-atomic="true"></p>
       <div class="menu-grid" id="menuGrid">
 
         <div class="menu-card" data-category="veg">
@@ -83,7 +85,7 @@
             <span class="tag veg-tag">Veg</span>
             <h3>Pizza</h3>
             <p>Veg Pizza with fully cheese</p>
-            <div class="card-footer"><span class="price">₹320</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹320</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -93,7 +95,7 @@
             <span class="tag nonveg-tag">Non-Veg</span>
             <h3>Butter Chicken</h3>
             <p>Slow-cooked in tomato cream sauce</p>
-            <div class="card-footer"><span class="price">₹480</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹480</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -103,7 +105,7 @@
             <span class="tag veg-tag">Veg</span>
             <h3>Dal Makhani</h3>
             <p>Black lentils simmered overnight</p>
-            <div class="card-footer"><span class="price">₹280</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹280</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -113,7 +115,7 @@
             <span class="tag nonveg-tag">Non-Veg</span>
             <h3>Chicken Biryani</h3>
             <p>Dum-cooked with whole spices & saffron</p>
-            <div class="card-footer"><span class="price">₹550</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹550</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -123,7 +125,7 @@
             <span class="tag drinks-tag">Drink</span>
             <h3>Mango Lassi</h3>
             <p>Thick yogurt blended with Alphonso mango</p>
-            <div class="card-footer"><span class="price">₹150</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹150</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -133,7 +135,7 @@
             <span class="tag veg-tag">Veg</span>
             <h3>Veg Thali</h3>
             <p>Complete meal with 8 seasonal dishes</p>
-            <div class="card-footer"><span class="price">₹420</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹420</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -143,7 +145,7 @@
             <span class="tag drinks-tag">Drink</span>
             <h3>Cold Coffee</h3>
             <p>House blend with cold milk & cream</p>
-            <div class="card-footer"><span class="price">₹180</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹180</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -153,7 +155,7 @@
             <span class="tag nonveg-tag">Veg</span>
             <h3>Burger</h3>
             <p>Fully loaded pizza with aloo tikki </p>
-            <div class="card-footer"><span class="price">₹620</span><button class="add-btn">+ Add</button></div>
+            <div class="card-footer"><span class="price">₹620</span><button type="button" class="add-btn">+ Demo add</button></div>
           </div>
         </div>
 
@@ -227,24 +229,24 @@
         <form id="contactForm" novalidate>
           <div class="form-group">
             <label for="name">Your Name</label>
-            <input type="text" id="name" name="name" placeholder="Write your Name" />
+            <input type="text" id="name" name="name" required aria-describedby="nameErr" placeholder="Write your Name" />
             <span class="err" id="nameErr"></span>
           </div>
           <div class="form-group">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@email.com" />
+            <input type="email" id="email" name="email" required aria-describedby="emailErr" placeholder="you@email.com" />
             <span class="err" id="emailErr"></span>
           </div>
           <div class="form-group">
             <label for="message">Message</label>
-            <textarea id="message" name="message" rows="5" placeholder="I'd like to book a table for..."></textarea>
+            <textarea id="message" name="message" required aria-describedby="msgErr" rows="5" placeholder="I'd like to book a table for..."></textarea>
             <span class="err" id="msgErr"></span>
           </div>
           <button type="submit" class="btn btn-primary full-btn" id="submitBtn">
             <span id="btnText">Send Message</span>
             <i class="fa-solid fa-paper-plane" id="btnIcon"></i>
           </button>
-          <div id="formMsg" class="form-feedback"></div>
+          <div id="formMsg" class="form-feedback" role="status" aria-live="polite"></div>
         </form>
       </div>
     </div>
